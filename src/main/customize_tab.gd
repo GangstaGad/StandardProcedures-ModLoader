@@ -12,9 +12,9 @@ const COSMETIC_SELECTOR_BUTTON = preload("uid://b3f4gywrbqw21")
 var top_color_check: CheckButton = null
 var pants_color_check: CheckButton = null
 var accessory_color_check: CheckButton = null
-var top_color_picker: ColorPickerButton = null
-var pants_color_picker: ColorPickerButton = null
-var accessory_color_picker: ColorPickerButton = null
+var top_color_picker = null
+var pants_color_picker = null
+var accessory_color_picker = null
 
 @onready var top_optionbutton_description: Label = $options_clothing / top / Description
 @onready var top_flow_container: FlowContainer = $options_clothing / top / HBoxContainer / top_flow_container
@@ -62,9 +62,10 @@ func _make_color_row(container: VBoxContainer, label_text: String) -> Dictionary
 	check.button_pressed = false
 	check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(check)
-	var picker: ColorPickerButton = ColorPickerButton.new()
+	var swatch_script: Script = load("res://rgb_mod/color_swatch.gd")
+	var picker = swatch_script.new()
+	picker.picker_title = label_text
 	picker.color = Color(1.0, 1.0, 1.0, 1.0)
-	picker.edit_alpha = false
 	picker.custom_minimum_size = Vector2(96.0, 32.0)
 	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(picker)
@@ -77,13 +78,13 @@ func setup_cloth_color_pickers() -> void:
 	var container: VBoxContainer = $options_colors
 	var top_row: Dictionary = _make_color_row(container, "Top color")
 	top_color_check = top_row.check as CheckButton
-	top_color_picker = top_row.picker as ColorPickerButton
+	top_color_picker = top_row.picker
 	var pants_row: Dictionary = _make_color_row(container, "Pants color")
 	pants_color_check = pants_row.check as CheckButton
-	pants_color_picker = pants_row.picker as ColorPickerButton
+	pants_color_picker = pants_row.picker
 	var accessory_row: Dictionary = _make_color_row(container, "Accessory color")
 	accessory_color_check = accessory_row.check as CheckButton
-	accessory_color_picker = accessory_row.picker as ColorPickerButton
+	accessory_color_picker = accessory_row.picker
 
 func _process(delta: float) -> void :
 	$faction_icon.offset_transform_scale.x = sin(Globals.time * 0.25)
@@ -197,4 +198,3 @@ func get_selected_cosmetic(type: CosmeticReference.TYPES) -> CosmeticSelectorBut
 func _on_faction_info_button_pressed() -> void :
 	$faction_description.visible = !$faction_description.visible
 
-	# DEBUG_MARKER
