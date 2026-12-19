@@ -55,7 +55,7 @@ function Ensure-Git {
         throw "Neither git nor winget was found. Install Git manually or install App Installer (winget)."
     }
 
-    & $winget.Source install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements --silent
+    & $winget.Source install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements --silent 2>&1 | Out-Host
     $wingetExit = $LASTEXITCODE
 
     $machinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
@@ -102,7 +102,7 @@ function Update-ModRepo([string]$GitExe) {
 
     if (Test-Path -LiteralPath (Join-Path $repoDir ".git")) {
         Write-Step "Updating mod repository via git..."
-        & $GitExe -C $repoDir pull --ff-only
+        & $GitExe -C $repoDir pull --ff-only 2>&1 | Out-Host
         if ($LASTEXITCODE -ne 0) {
             throw "git pull failed with exit code $LASTEXITCODE. Delete '$repoDir' and run the installer again."
         }
@@ -115,7 +115,7 @@ function Update-ModRepo([string]$GitExe) {
         $cloneArgs = @("clone", "--depth", "1")
         if ($script:Branch) { $cloneArgs += @("--branch", $script:Branch) }
         $cloneArgs += @($script:RepoUrl, $repoDir)
-        & $GitExe @cloneArgs
+        & $GitExe @cloneArgs 2>&1 | Out-Host
         if ($LASTEXITCODE -ne 0) {
             throw "git clone failed with exit code $LASTEXITCODE. Repo: $($script:RepoUrl)"
         }
